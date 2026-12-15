@@ -1576,38 +1576,19 @@ function mount(root, api) {
 			d: 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z'
 		}));
 		var ghLink = el('a', 'mf-set-link mf-set-gh');
-		ghLink.href = 'https://github.com/huladabang/luci-theme-maofan';
+		ghLink.href = 'https://github.com/harlentan/luci-theme-maofan';
 		ghLink.target = '_blank';
 		ghLink.rel = 'noreferrer';
 		ghLink.title = '查看 MaoFan 主题 GitHub 项目主页';
 		ghLink.setAttribute('aria-label', 'GitHub 项目主页');
 		ghLink.appendChild(ghSvg);
 
-		var heartSvg = svgNode('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true', class: 'mf-heart-ico' });
-		heartSvg.appendChild(svgNode('path', {
-			fill: 'none',
-			stroke: 'currentColor',
-			'stroke-width': '1.5',
-			'stroke-linecap': 'round',
-			'stroke-linejoin': 'round',
-			d: 'M8 13.7S2 9.8 2 5.4A3.2 3.2 0 0 1 8 3.6a3.2 3.2 0 0 1 6 1.8c0 4.4-6 8.3-6 8.3z'
-		}));
-		var sponsorLink = el('a', 'mf-set-link mf-set-sponsor');
-		sponsorLink.href = 'https://mao.fan/fadian';
-		sponsorLink.target = '_blank';
-		sponsorLink.rel = 'noreferrer';
-		sponsorLink.title = '为爱发电 · 请作者喝杯咖啡';
-		sponsorLink.setAttribute('aria-label', '赞赏支持');
-		sponsorLink.appendChild(heartSvg);
-
 		var checkUpdBtn = el('button', 'mf-set-link-btn', '检查更新');
 		checkUpdBtn.type = 'button';
 		var footMeta = add(el('div', 'mf-set-foot-meta'), [
 			add(el('span', 'mf-set-ver-group'), [ghLink, verMeta]),
 			el('span', 'mf-set-sep', '·'),
-			checkUpdBtn,
-			el('span', 'mf-set-sep', '·'),
-			sponsorLink
+			checkUpdBtn
 		]);
 
 		var cancelBtn = el('button', 'mf-btn mf-btn-sm', '取消');
@@ -1626,7 +1607,7 @@ function mount(root, api) {
 			setText(checkUpdBtn, '检查中…');
 			setMsg('', false);
 			try {
-				var updUrl = (latest && latest.update && latest.update.url) || 'https://mao.fan/openwrt/theme/latest.json';
+				var updUrl = (latest && latest.update && latest.update.url) || 'https://api.github.com/repos/harlentan/luci-theme-maofan/releases/latest';
 				var info = await fetchUpdateInfo(updUrl);
 				if (!info)
 					throw Error('未能解析版本信息');
@@ -2016,12 +1997,7 @@ function mount(root, api) {
 		var natBadge = el('span', 'mf-badge muted', '尚未检测');
 		var natValWrap = add(el('div', 'mf-kpi-val mf-kpi-badge-wrap'), [natBadge]);
 		var natNote = el('span', 'mf-note', '等待检测');
-		var natExtLink = el('a', 'mf-kpi-ext-link', '测 NAT ↗');
-		natExtLink.href = 'https://mao.fan/mynat';
-		natExtLink.target = '_blank';
-		natExtLink.rel = 'noreferrer';
-		natExtLink.title = '前往 mao.fan/mynat 在线检测 NAT 类型';
-		var natFoot = add(el('div', 'mf-nat-foot'), [natNote, natExtLink]);
+		var natFoot = add(el('div', 'mf-nat-foot'), [natNote]);
 		add(natCard, [natHead, natValWrap, natFoot]);
 
 		var metrics = add(el('div', 'mf-metrics'), [

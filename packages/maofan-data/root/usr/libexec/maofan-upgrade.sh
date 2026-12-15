@@ -4,8 +4,7 @@
 set -eu
 trap '' HUP
 
-REPO="huladabang/luci-theme-maofan"
-META_URL="https://mao.fan/openwrt/theme/latest.json"
+REPO="harlentan/luci-theme-maofan"
 API_URL="https://api.github.com/repos/${REPO}/releases/latest"
 DEFAULT_REL="r1"
 MANIFEST_FILE="/etc/maofan/installed-files.list"
@@ -173,12 +172,8 @@ if [ -n "$REQ_VER" ]; then
 		fail "目标版本号格式无效"
 	fi
 else
-	raw_meta="$(fetch_text "$META_URL" 8 || true)"
-	TARGET_VER="$(printf '%s' "$raw_meta" | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"v\{0,1\}\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)".*/\1/p' | head -n 1)"
-	if [ -z "$TARGET_VER" ]; then
-		raw_api="$(fetch_text "$API_URL" 8 || true)"
-		TARGET_VER="$(printf '%s' "$raw_api" | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"v\{0,1\}\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)".*/\1/p' | head -n 1)"
-	fi
+	raw_api="$(fetch_text "$API_URL" 8 || true)"
+	TARGET_VER="$(printf '%s' "$raw_api" | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"v\{0,1\}\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)".*/\1/p' | head -n 1)"
 fi
 
 if ! printf '%s' "$TARGET_VER" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then

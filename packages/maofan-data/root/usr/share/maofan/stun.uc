@@ -15,7 +15,7 @@ try {
 }
 
 const c = cursor();
-const host = trim(c.get('maofan', 'main', 'stun_host') ?? '') || 'stun6.gou.fan';
+const host = trim(c.get('maofan', 'main', 'stun_host') ?? '') || 'stun.miwifi.com';
 const port = +(c.get('maofan', 'main', 'stun_port') ?? 3478) || 3478;
 const bus = connect();
 
@@ -506,19 +506,9 @@ if (prev_raw) {
 
 let has_bin = fs.access(STUN_BIN, 'x');
 
-// Primary: user-configured / stun6.gou.fan:3478; single domestic backup: stun.miwifi.com:3478
 let candidates = [[host, port]];
-for (let b in [['stun6.gou.fan', 3478], ['stun.miwifi.com', 3478]]) {
-	let dup = false;
-	for (let ex in candidates) {
-		if (lc(ex[0]) == lc(b[0]) && ex[1] == b[1]) {
-			dup = true;
-			break;
-		}
-	}
-	if (!dup)
-		push(candidates, b);
-}
+if (lc(host) != 'stun.miwifi.com' || port != 3478)
+	push(candidates, ['stun.miwifi.com', 3478]);
 
 let wans_result = {};
 let all_preserved = true;

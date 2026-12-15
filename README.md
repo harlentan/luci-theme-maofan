@@ -36,29 +36,29 @@
 ### 方式一：国内加速一行安装（推荐国内直连环境）
 
 ```sh
-sh -c "$(curl -fsSL https://ghfast.top/https://raw.githubusercontent.com/huladabang/luci-theme-maofan/main/install.sh || wget -qO- https://ghfast.top/https://raw.githubusercontent.com/huladabang/luci-theme-maofan/main/install.sh)"
+sh -c "$(curl -fsSL https://ghfast.top/https://raw.githubusercontent.com/harlentan/luci-theme-maofan/main/install.sh || wget -qO- https://ghfast.top/https://raw.githubusercontent.com/harlentan/luci-theme-maofan/main/install.sh)"
 ```
 
 ### 方式二：GitHub 官方直连一行安装
 
 ```sh
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/huladabang/luci-theme-maofan/main/install.sh || wget -qO- https://raw.githubusercontent.com/huladabang/luci-theme-maofan/main/install.sh)"
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/harlentan/luci-theme-maofan/main/install.sh || wget -qO- https://raw.githubusercontent.com/harlentan/luci-theme-maofan/main/install.sh)"
 ```
 
 ### 常用参数
 
 ```sh
 # 仅安装/升级，不自动切换当前主题
-curl -fsSL https://raw.githubusercontent.com/huladabang/luci-theme-maofan/main/install.sh | sh -s -- --no-enable
+curl -fsSL https://raw.githubusercontent.com/harlentan/luci-theme-maofan/main/install.sh | sh -s -- --no-enable
 
 # 安装指定版本
-curl -fsSL https://raw.githubusercontent.com/huladabang/luci-theme-maofan/main/install.sh | sh -s -- --version 1.3.0
+curl -fsSL https://raw.githubusercontent.com/harlentan/luci-theme-maofan/main/install.sh | sh -s -- --version 1.3.0
 
 # 指定自定义 GitHub 镜像前缀
-MIRROR="https://ghfast.top/" sh -c "$(curl -fsSL https://ghfast.top/https://raw.githubusercontent.com/huladabang/luci-theme-maofan/main/install.sh)"
+MIRROR="https://ghfast.top/" sh -c "$(curl -fsSL https://ghfast.top/https://raw.githubusercontent.com/harlentan/luci-theme-maofan/main/install.sh)"
 
 # 一键安全卸载（自动切回 Argon / Bootstrap，不改动任何网络配置）
-curl -fsSL https://raw.githubusercontent.com/huladabang/luci-theme-maofan/main/install.sh | sh -s -- --uninstall
+curl -fsSL https://raw.githubusercontent.com/harlentan/luci-theme-maofan/main/install.sh | sh -s -- --uninstall
 ```
 
 ---
@@ -82,7 +82,7 @@ curl -fsSL https://raw.githubusercontent.com/huladabang/luci-theme-maofan/main/i
 
 ### 手动下载 `.ipk` 安装
 
-从 [Releases](https://github.com/huladabang/luci-theme-maofan/releases) 下载最新版本的三个架构无关安装包并上传至路由器 `/tmp/`：
+从 [Releases](https://github.com/harlentan/luci-theme-maofan/releases) 下载最新版本的三个架构无关安装包并上传至路由器 `/tmp/`：
 
 ```sh
 opkg install /tmp/maofan-data_*.ipk /tmp/luci-app-maofan_*.ipk /tmp/luci-theme-maofan_*.ipk
@@ -123,12 +123,12 @@ python3 tests/check_packages.py
   - 纯矢量字标与猫咪角标，自动读取系统发行版名称，也支持 UCI 自定义 `brand_title`。
 
 - **家庭网络仪表盘（`luci-app-maofan`）**
-  - **实时 KPI**：下载（暖橙）/ 上传（青蓝）实时速率、连接数进度条（点击打开**实时连接监控弹窗**，支持**零依赖 SVG 实时连接流向关系图**与**连接列表**双模式切换、内嵌方向流光、点击聚焦钻取、按终端聚合及协议/状态筛选）、**RFC 5780 双 Socket 精准 STUN NAT 探测**（内置极简纯 C 静态 `maofan-stun`，支持穿透 Fake-IP、公网直连 / NAT1~NAT4 彩色分级与一键跳转 `mao.fan/mynat`）。
+  - **实时 KPI**：下载（暖橙）/ 上传（青蓝）实时速率、连接数进度条（点击打开**实时连接监控弹窗**，支持**零依赖 SVG 实时连接流向关系图**与**连接列表**双模式切换、内嵌方向流光、点击聚焦钻取、按终端聚合及协议/状态筛选）、**RFC 5780 双 Socket 精准 STUN NAT 探测**（内置极简纯 C 静态 `maofan-stun`，支持穿透 Fake-IP、公网直连 / NAT1~NAT4 彩色分级）。
   - **流量趋势与上网信息**：支持 **15 分钟实时曲线 / 今日 24 小时 / 近 7 天平滑曲线** 原地切换；上网信息展示 PPPoE/DHCP 分色状态、WAN/公网 IPv4、默认网关、ICMP 网关延迟胶囊、独立 DNS 胶囊与 **WAN 公网 IPv6 地址/PD 前缀（点击一键复制）**，自动隐藏未插入硬件的热插拔备份 USB WAN。
   - **旁路由自动适配**：设备没有 WAN 连接（单臂/旁路由）时自动回退到 `lan` 上联，实时速率、连接数、上网信息、网关延迟与 NAT 检测全部按 LAN 口展示，不再误报「WAN 未连接」。
   - **客户端与终端详情抽屉**：精准区分 **在线 / 离线** 客户端（支持 3 秒级单设备实时速率、排序下拉防抖与 Wi-Fi 频段筛选；有 `nlbwmon` 用 `nlbwmon`，无 `nlbwmon` 自动切换内核 `conntrack` 零依赖统计）；点击任意设备打开右侧抽屉，查看实时速率与近 7 天柱状图、Wi-Fi 4/5/6/7 协商速率与信号评分、自定义设备名/图标/接入方式，并支持**抽屉内原地分配/解绑静态 IP**（已安装 [luci-app-device-gateway](https://github.com/huladabang/luci-app-device-gateway) 时自动联动网关预设与自定义 DNS，未安装时自动读写原生 `dhcp`）。
   - **路由器硬件与物理接口**：CPU / 内存 / 存储 / CPU+Wi-Fi 双温度渐变健康条（兼容 ARM / Intel / AMD `k10temp`）、流量加速（兼容软件/硬件流卸载、MediaTek HNAT、SFE、TurboACC）/ 拥塞控制 / FullCone 状态格、无线网络概览与底部全宽 RJ45 / SFP+ / USB 物理接口面板（支持 DSA、swconfig、`br-lan` 自定义改口与多网口软路由）。
-  - **配置备份恢复 & Web 在线升级**：设置弹窗支持**一键导出/恢复 JSON 备份**（含主题设置与自定义设备记录）；浏览器端每 24 小时静默检查新版本（默认读取 `https://mao.fan/openwrt/theme/latest.json`，也兼容 GitHub Releases API），支持**一键在线升级**（强制校验 `SHA256SUMS.txt`、实时进度日志、兼容 `opkg` / `apk`），同时保留 SSH 一键命令兜底。
+  - **配置备份恢复 & Web 在线升级**：设置弹窗支持**一键导出/恢复 JSON 备份**（含主题设置与自定义设备记录）；开启更新检查后，浏览器每 24 小时检查新版本（默认读取 `https://api.github.com/repos/harlentan/luci-theme-maofan/releases/latest`，也兼容 GitHub Releases API），支持**一键在线升级**（强制校验 `SHA256SUMS.txt`、实时进度日志、兼容 `opkg` / `apk`），同时保留 SSH 一键命令兜底。
 
 - **低开销后台采集（`maofan-data`）**
   - 纯 `ucode` 编写的 `procd` 守护进程 `maofan-collector`，实时曲线与壁纸缓存全驻留 `/tmp` 内存盘，每日统计按低频（6 小时 / 跨天 / 退出）原子落盘，保护路由器 Flash 寿命。
@@ -142,18 +142,18 @@ config main 'main'
 	option brand_title ''                                       # 留空自动读取固件名，可自定义如 'MaoWrt'
 	option nav_layout 'side'                                    # 导航栏位置：side（左侧边栏） / top（顶部导航栏）
 	option temp_layout 'grid'                                   # 温度显示方式：grid（双列并排） / stack（纵向对齐）
-	option stun_host 'stun6.gou.fan'                            # STUN 检测服务器
+	option stun_host 'stun.miwifi.com'                            # STUN 检测服务器
 	option stun_port '3478'
 	option wan 'auto'                                           # 上联接口：auto（自动识别单/多 WAN，旁路由无 WAN 时自动回退到 lan）、单接口名或逗号列表如 'wan1,wan2'
 	option wifi_query 'auto'                                    # 无线信息查询方式：auto（遇到 Wi-Fi 7 mld-* 自动切 CLI） / ubus / cli
 	option collector '1'                                        # 启用后台内存采集器
-	option auto_nat '1'                                         # 启动/断线重连/换 IP/每 12 小时自动测 NAT
+	option auto_nat '0'                                         # 启动/断线重连/换 IP/每 12 小时自动测 NAT
 	option interval '3'                                         # 采样间隔（秒）
 	option history_minutes '15'                                 # 实时曲线缓存时长（分钟）
 	option wallpaper_mode 'bing'                                # 登录页壁纸：bing / local / gradient / custom
 	option wallpaper_url ''                                     # wallpaper_mode='custom' 时的图片 API 地址
-	option update_check '1'                                     # 浏览器端 24h 更新检查（设为 0 关闭）
-	option update_url 'https://mao.fan/openwrt/theme/latest.json'
+	option update_check '0'                                     # 浏览器端 24h 更新检查（设为 0 关闭）
+	option update_url 'https://api.github.com/repos/harlentan/luci-theme-maofan/releases/latest'
 ```
 
 - **本地自定义登录页壁纸**：直接将 `.jpg` / `.jpeg` / `.png` / `.webp` 图片放入路由器 `/www/luci-static/maofan/background/`，登录页会自动优先随机轮播。
@@ -171,14 +171,6 @@ config main 'main'
 
 ---
 
-## 支持与赞赏
-
-本项目全部功能基于 Apache-2.0 永久免费开源。如果 MaoFan 主题帮到了你，欢迎点一颗 **Star**，也欢迎请作者喝杯咖啡支持持续适配更多机型与固件：
-
-- ☕ **赞赏支持（微信 / 支付宝）**：https://mao.fan/fadian
-
----
-
 ## 许可证与致谢
 
 - 本项目代码采用 [Apache-2.0](LICENSE) 许可证开源。
@@ -190,18 +182,18 @@ config main 'main'
 
 感谢每一位为 MaoFan 主题提交 PR、实机测试与反馈建议的朋友！
 
-<a href="https://github.com/huladabang/luci-theme-maofan/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=huladabang/luci-theme-maofan" alt="Contributors" />
+<a href="https://github.com/harlentan/luci-theme-maofan/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=harlentan/luci-theme-maofan" alt="Contributors" />
 </a>
 
 ---
 
 ## Star History
 
-<a href="https://www.star-history.com/#huladabang/luci-theme-maofan&Date">
+<a href="https://www.star-history.com/#harlentan/luci-theme-maofan&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=huladabang/luci-theme-maofan&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=huladabang/luci-theme-maofan&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=huladabang/luci-theme-maofan&type=Date" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=harlentan/luci-theme-maofan&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=harlentan/luci-theme-maofan&type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=harlentan/luci-theme-maofan&type=Date" />
   </picture>
 </a>

@@ -1155,7 +1155,7 @@ sort(offline_list, (a, b) => {
 	return tb - ta;
 });
 
-let stun_host = cfg.get('maofan', 'main', 'stun_host') ?? 'stun6.gou.fan';
+let stun_host = cfg.get('maofan', 'main', 'stun_host') ?? 'stun.miwifi.com';
 let raw_nat = parse(fs.readfile('/tmp/maofan-nat.json'));
 function match_wan_nat(raw_n, w, shost) {
 	if (!raw_n || type(raw_n) != 'object' || !w)
@@ -1358,8 +1358,8 @@ let response = {
 	nat,
 	nat_running: fs.access('/tmp/maofan-nat.lock'),
 	update: {
-		enabled: (cfg.get('maofan', 'main', 'update_check') ?? '1') != '0',
-		url: trim(cfg.get('maofan', 'main', 'update_url') ?? '') || 'https://mao.fan/openwrt/theme/latest.json'
+		enabled: (cfg.get('maofan', 'main', 'update_check') ?? '0') != '0',
+		url: trim(cfg.get('maofan', 'main', 'update_url') ?? '') || 'https://api.github.com/repos/harlentan/luci-theme-maofan/releases/latest'
 	},
 	settings: {
 		wan: trim('' + (cfg.get('maofan', 'main', 'wan') ?? 'auto')) || 'auto',
@@ -1367,7 +1367,7 @@ let response = {
 		temp_layout: lc(trim('' + (cfg.get('maofan', 'main', 'temp_layout') ?? 'grid'))) == 'stack' ? 'stack' : 'grid',
 		brand_title: trim('' + (cfg.get('maofan', 'main', 'brand_title') ?? '')),
 		wallpaper_mode: lc(trim('' + (cfg.get('maofan', 'main', 'wallpaper_mode') ?? 'bing'))) || 'bing',
-		update_check: (cfg.get('maofan', 'main', 'update_check') ?? '1') != '0',
+		update_check: (cfg.get('maofan', 'main', 'update_check') ?? '0') != '0',
 		interfaces: map(
 			filter(wan_info.dump_list ?? [], item => item?.interface && item.interface != 'loopback'),
 			item => ({

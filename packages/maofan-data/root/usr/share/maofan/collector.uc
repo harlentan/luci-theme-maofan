@@ -36,8 +36,8 @@ signal('SIGTERM', () => { running = false; });
 signal('SIGINT', () => { running = false; });
 
 const cfg = cursor();
-let stun_host = cfg.get('maofan', 'main', 'stun_host') ?? 'stun6.gou.fan';
-let auto_nat = (cfg.get('maofan', 'main', 'auto_nat') ?? '1') != '0';
+let stun_host = cfg.get('maofan', 'main', 'stun_host') ?? 'stun.miwifi.com';
+let auto_nat = (cfg.get('maofan', 'main', 'auto_nat') ?? '0') != '0';
 let wallpaper_mode = lc(trim(cfg.get('maofan', 'main', 'wallpaper_mode') ?? 'bing'));
 let wifi_query_mode = lc(trim('' + (cfg.get('maofan', 'main', 'wifi_query') ?? 'auto')));
 
