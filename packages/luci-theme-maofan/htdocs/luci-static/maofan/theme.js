@@ -9,6 +9,7 @@
 			var status = document.getElementById('mf-release-status');
 			checkRelease.disabled = true;
 			status.textContent = '检查中…';
+			try { localStorage.setItem('mf-release-at', String(Date.now())); } catch (e) {}
 			try {
 				var response = await fetch('https://api.github.com/repos/harlentan/luci-theme-maofan/releases/latest', {
 					credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store'
@@ -27,6 +28,12 @@
 				checkRelease.disabled = false;
 			}
 		});
+		if (checkRelease.dataset.auto === '1') {
+			try {
+				if (Date.now() - Number(localStorage.getItem('mf-release-at')) >= 86400000)
+					checkRelease.click();
+			} catch (e) {}
+		}
 	}
 	try {
 		if (localStorage.getItem('maofan-menu-ver') !== THEME_VER) {
@@ -151,6 +158,24 @@
 			} catch (e) {}
 		});
 	}
+
+	// Preserve Ctrl/Cmd-click and the standalone settings URL as a fallback.
+	document.addEventListener('click', async function(event) {
+		var link = event.target.closest('a[href]');
+		if (!link || !link.pathname.endsWith('/admin/system/maofan') ||
+			event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+			return;
+		if (location.pathname === link.pathname)
+			return;
+		event.preventDefault();
+		try {
+			var appearance = await L.require('maofan.appearance');
+			await appearance.open();
+		} catch (error) {
+			console.error(error);
+			location.assign(link.href);
+		}
+	});
 
 	if (!nav)
 		return;

@@ -11,17 +11,44 @@
 	let custom_brand = uci.get('maofan', 'main', 'brand_title');
 	const brand_title = striptags((type(custom_brand) == 'string' && length(trim(custom_brand))) ? trim(custom_brand) : (version.distname ?? 'OpenWrt'));
 
-	// Three-layer wallpaper pool:
-	// 1) Local custom folder: /www/luci-static/maofan/background/*.{jpg,jpeg,png,webp}
-	// 2) Online pool: UCI custom URL or RAM-cached official cn.bing.com 8-day scenic list
-	// 3) Zero-footprint built-in CSS ambient gradients (instant paint + 100% offline fallback)
+	// Fetch only when the owner explicitly selects Bing. Keep the last good
+	// daily list in RAM and rate-limit failed attempts on the public login page.
+	function bing_images() {
+		const cache = '/tmp/maofan-theme-bing.json';
+		const attempt = '/tmp/maofan-theme-bing.attempt';
+		const now = time();
+		let raw = fs.readfile(cache);
+		if (raw && now - fs.stat(cache).mtime < 21600)
+			return raw;
+		if (fs.access(attempt) && now - fs.stat(attempt).mtime < 600)
+			return raw;
+		fs.writefile(attempt, '1');
+		const endpoint = 'https://cn.bing.com/HPImageArchive.aspx?format=js&idx=0&n=8&mkt=zh-CN';
+		const command = fs.access('/usr/bin/curl', 'x')
+			? '/usr/bin/curl -fsS --max-time 3'
+			: 'uclient-fetch -q -T 3 -O -';
+		let pipe = fs.popen(command + " '" + endpoint + "' 2>/dev/null", 'r');
+		if (!pipe) return raw;
+		let response = pipe.read(65536);
+		pipe.close();
+		try {
+			let data = json(response);
+			if (type(data?.images) == 'array' && length(data.images)) {
+				fs.writefile(cache + '.new', response);
+				fs.rename(cache + '.new', cache);
+				return response;
+			}
+		} catch (e) {}
+		return raw;
+	}
+
 	const wp_mode = lc(trim(uci.get('maofan', 'main', 'wallpaper_mode') ?? 'gradient'));
 	const wp_custom_url = trim(uci.get('maofan', 'main', 'wallpaper_url') ?? '');
 	let wallpapers = [];
 
 	if (wp_mode != 'gradient') {
 		const bg_dir = '/www' + media + '/background';
-		if (wp_mode != 'custom' && fs.access(bg_dir)) {
+		if (wp_mode == 'local' && fs.access(bg_dir)) {
 			for (let f in (fs.lsdir(bg_dir) ?? [])) {
 				if (match(lc(f), /\.(jpg|jpeg|png|webp)$/))
 					push(wallpapers, { url: media + '/background/' + f, title: f, local: true });
@@ -31,22 +58,19 @@
 		if (!length(wallpapers) && wp_mode == 'custom' && match(wp_custom_url, /^https?:\/\//)) {
 			push(wallpapers, { url: wp_custom_url, title: '自定义壁纸', dynamic: true });
 		} else if (!length(wallpapers) && wp_mode == 'bing') {
-			let raw_wp = fs.readfile('/tmp/maofan-wallpapers.json') ?? fs.readfile('/etc/maofan/wallpapers-cache.json');
-			if (raw_wp) {
-				try {
-					let parsed_wp = json(raw_wp);
-					if (type(parsed_wp?.items) == 'array') {
-						for (let item in parsed_wp.items) {
-							if (type(item?.url) == 'string' && match(item.url, /^https?:\/\//)) {
-								let entry = { url: item.url, title: type(item.title) == 'string' ? item.title : '' };
-								if (type(item.fallback) == 'string' && match(item.fallback, /^https?:\/\//))
-									entry.fallback = item.fallback;
-								push(wallpapers, entry);
-							}
-						}
-					}
-				} catch (e) {}
-			}
+			try {
+				let archive = json(bing_images() ?? '{}');
+				for (let image in (archive.images ?? [])) {
+					if (type(image.urlbase) != 'string' || !match(image.urlbase, /^\/th\?id=[A-Za-z0-9._-]+$/))
+						continue;
+					const base = 'https://cn.bing.com' + image.urlbase;
+					push(wallpapers, {
+						url: base + '_UHD.jpg',
+						fallback: base + '_1920x1080.jpg',
+						title: image.title ?? ''
+					});
+				}
+			} catch (e) {}
 		}
 	}
 
@@ -79,7 +103,7 @@
 				} catch (e) {}
 			})();
 		</script>
-		<link rel="stylesheet" href="{{ media }}/login.css?v=1.3.1-2">
+		<link rel="stylesheet" href="{{ media }}/login.css?v=1.3.1-3">
 	</head>
 	<body class="mf-login-body" data-gradient="0">
 		<div class="mf-login-bg" aria-hidden="true">
@@ -232,6 +256,7 @@
 
 						var settled = false;
 						var img = new Image();
+						img.referrerPolicy = 'no-referrer';
 						var onFail = function() {
 							if (settled) return;
 							settled = true;
@@ -316,6 +341,7 @@
 					{{ https_ports }}.forEach(function(port) {
 						var url = 'https://' + window.location.hostname + ':' + port + window.location.pathname;
 						var img = new Image();
+						img.referrerPolicy = 'no-referrer';
 						img.onload = function() { window.location = url; };
 						img.src = 'https://' + window.location.hostname + ':' + port + '{{ resource }}/icons/loading.svg?' + Math.random();
 						setTimeout(function() { img.src = ''; }, 5000);
