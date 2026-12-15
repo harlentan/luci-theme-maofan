@@ -201,39 +201,32 @@
 		return svg;
 	}
 
-	function identify(a) {
-		var href = a.getAttribute('href') || '';
-		var label = a.textContent.trim();
-		if (label === '退出' || /logout/.test(href))
-			return 'logout';
-		if (/maofan|dashboard/.test(href))
-			return 'home';
-		return ['status', 'system', 'services', 'network', 'nas', 'vpn', 'store'].find(function(k) {
-			return href.indexOf('/' + k) !== -1;
-		}) || ({
-			状态: 'status',
-			系统: 'system',
-			服务: 'services',
-			网络: 'network',
-			NAS: 'nas',
-			VPN: 'vpn',
-			iStore: 'store'
-		}[label]) || 'generic';
-	}
-
 	function identifyLabel(a, label) {
-		return ({
+		// Expandable LuCI groups use href="#". Their node names survive translation.
+		var name = a.dataset.mfMenu;
+		if (Object.prototype.hasOwnProperty.call(icons, name))
+			return name;
+
+		// Older menu renderers only provide the translated title and URL.
+		var href = a.getAttribute('href') || '';
+		var labels = {
 			总览: 'home',
 			主页: 'home',
 			状态: 'status',
 			系统: 'system',
 			服务: 'services',
 			网络: 'network',
-			NAS: 'nas',
-			VPN: 'vpn',
 			iStore: 'store',
 			退出: 'logout'
-		}[label]) || identify(a);
+		};
+		if (Object.prototype.hasOwnProperty.call(labels, label))
+			return labels[label];
+		if (/maofan|dashboard/.test(href))
+			return 'home';
+		var english = label.toLowerCase();
+		return ['status', 'system', 'services', 'network', 'nas', 'vpn', 'store', 'logout'].find(function(key) {
+			return english === key || href.indexOf('/' + key) !== -1;
+		}) || 'generic';
 	}
 
 	function decorate() {
