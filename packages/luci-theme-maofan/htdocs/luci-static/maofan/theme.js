@@ -2,7 +2,32 @@
 	'use strict';
 
 	// Clear stale LuCI sessionStorage menu cache when theme version changes
-	var THEME_VER = '1.3.0';
+	var THEME_VER = '1.3.1';
+	var checkRelease = document.getElementById('mf-check-release');
+	if (checkRelease) {
+		checkRelease.addEventListener('click', async function() {
+			var status = document.getElementById('mf-release-status');
+			checkRelease.disabled = true;
+			status.textContent = '检查中…';
+			try {
+				var response = await fetch('https://api.github.com/repos/harlentan/luci-theme-maofan/releases/latest', {
+					credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store'
+				});
+				if (!response.ok) throw Error(response.status);
+				var release = await response.json();
+				var match = /^v(\d+)\.(\d+)\.(\d+)$/.exec(release.tag_name);
+				if (!match) throw Error('Invalid version');
+				var installed = THEME_VER.split('.').map(Number);
+				var diff = match.slice(1).map(function(n, i) { return Number(n) - installed[i]; });
+				var newer = diff.find(function(n) { return n !== 0; }) > 0;
+				status.textContent = newer ? '发现 ' + release.tag_name + '，可在发布页下载。' : '当前已是最新版本';
+			} catch (err) {
+				status.textContent = '无法获取 GitHub Release';
+			} finally {
+				checkRelease.disabled = false;
+			}
+		});
+	}
 	try {
 		if (localStorage.getItem('maofan-menu-ver') !== THEME_VER) {
 			sessionStorage.removeItem('luci-session-store');

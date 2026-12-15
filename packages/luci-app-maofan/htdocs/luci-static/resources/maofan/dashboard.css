@@ -431,7 +431,7 @@ html[data-darkmode="true"] .mf-dashboard {
 /* Top 4 KPI cards */
 .mf-metrics {
 	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: 14px;
 	margin-bottom: 16px;
 }

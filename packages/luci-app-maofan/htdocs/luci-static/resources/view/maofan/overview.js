@@ -59,25 +59,6 @@ var configImport = rpc.declare({
 	expect: {}
 });
 
-var upgradeStart = rpc.declare({
-	object: 'maofan',
-	method: 'upgrade_start',
-	params: ['use_mirror', 'target'],
-	expect: {}
-});
-
-var upgradeStatus = rpc.declare({
-	object: 'maofan',
-	method: 'upgrade_status',
-	expect: {}
-});
-
-var nat = rpc.declare({
-	object: 'maofan',
-	method: 'nat_start',
-	expect: {}
-});
-
 var reboot = rpc.declare({
 	object: 'system',
 	method: 'reboot',
@@ -181,14 +162,6 @@ return view.extend({
 				syslog: resolveMenuUrl(menuTree, ['admin/status/logs/syslog', 'admin/status/logs', 'admin/status/syslog'], 'admin/status/syslog'),
 				software: resolveMenuUrl(menuTree, ['admin/system/package-manager', 'admin/system/opkg'], 'admin/system/package-manager')
 			},
-			upgradeStart: function(opts) {
-				opts = opts || {};
-				return upgradeStart(opts.use_mirror !== false, opts.target ? String(opts.target) : '');
-			},
-			upgradeStatus: function() {
-				return upgradeStatus();
-			},
-			nat: nat,
 			reboot: function() {
 				return new Promise(function(resolve, reject) {
 					ui.showModal('重启路由器', [

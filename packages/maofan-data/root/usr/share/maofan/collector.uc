@@ -18,14 +18,10 @@ const DAILY_KEEP_DAYS = 7;
 const CLIENT_KEEP_DAYS = 30;
 const CLIENT_MAX_KNOWN = 128;
 const DAILY_FLUSH_INTERVAL = 21600; // 6 hours to minimize flash writes
-const NAT_PATH = '/tmp/maofan-nat.json';
-const NAT_LOCK = '/tmp/maofan-nat.lock';
 const DEVICE_INTERVAL = 30;
 const DEVICE_HISTORY_POINTS = 16;
 const DEVICE_TTL = 1800;
 const PING_INTERVAL = 15;
-const NAT_REFRESH_INTERVAL = 43200; // 12 hours (twice daily)
-const NAT_RETRY_COOLDOWN = 300;
 const WALLPAPER_PATH = '/tmp/maofan-wallpapers.json';
 const WALLPAPER_LOCK = '/tmp/maofan-wallpapers.lock';
 const WALLPAPER_REFRESH_INTERVAL = 21600; // 6 hours
@@ -36,8 +32,6 @@ signal('SIGTERM', () => { running = false; });
 signal('SIGINT', () => { running = false; });
 
 const cfg = cursor();
-let stun_host = cfg.get('maofan', 'main', 'stun_host') ?? 'stun.miwifi.com';
-let auto_nat = (cfg.get('maofan', 'main', 'auto_nat') ?? '0') != '0';
 let wallpaper_mode = lc(trim(cfg.get('maofan', 'main', 'wallpaper_mode') ?? 'bing'));
 let wifi_query_mode = lc(trim('' + (cfg.get('maofan', 'main', 'wifi_query') ?? 'auto')));
 
@@ -218,10 +212,8 @@ let device_updated = null;
 let prev_totals = null;
 let prev_totals_mono = null;
 let last_device_poll_mono = -DEVICE_INTERVAL;
-let last_nat_attempt_mono = -NAT_RETRY_COOLDOWN;
 let last_wp_attempt_mono = -9999;
 let wp_fail_streak = 0;
-let last_wan_state = {};
 let wan_latencies = {};
 let gateway_latency_ms = null;
 let gateway_latency_ip = null;
@@ -733,80 +725,6 @@ function clone_ct_totals() {
 
 write_daily_ram(time());
 
-function maybe_trigger_nat(now, mono, wan_info) {
-	let reconnected = false;
-	let online_wans = [];
-	let active = {};
-
-	for (let w in (wan_info?.wans ?? [])) {
-		active[w.name] = true;
-		let is_up = !!w.up;
-		let wan_uptime = w.uptime;
-		let prev_st = last_wan_state[w.name];
-		if (is_up) {
-			if (prev_st && prev_st.up === false)
-				reconnected = true;
-			else if (prev_st && prev_st.uptime != null && wan_uptime != null && wan_uptime + 10 < prev_st.uptime)
-				reconnected = true;
-			if (w.ip && w.device)
-				push(online_wans, w);
-		}
-		last_wan_state[w.name] = {
-			up: is_up,
-			uptime: wan_uptime ?? prev_st?.uptime ?? null
-		};
-	}
-	for (let k in keys(last_wan_state)) {
-		if (!active[k])
-			delete last_wan_state[k];
-	}
-
-	if (!auto_nat || !length(online_wans))
-		return;
-	if (fs.access(NAT_LOCK))
-		return;
-	if (!reconnected && mono != null && (mono - last_nat_attempt_mono) < NAT_RETRY_COOLDOWN)
-		return;
-
-	let nat = null;
-	let raw = fs.readfile(NAT_PATH);
-	if (raw) {
-		try { nat = json(raw); } catch (e) {}
-	}
-
-	let need = reconnected || !nat || type(nat) != 'object';
-	if (!need) {
-		for (let w in online_wans) {
-			let wnat = nat.wans?.[w.name];
-			if (!wnat && !nat.wans && nat.wan_ip == w.ip && nat.device == w.device)
-				wnat = nat;
-			if (!wnat || type(wnat) != 'object') {
-				need = true;
-				break;
-			}
-			if (wnat.wan_ip != w.ip || wnat.device != w.device || wnat.server != stun_host) {
-				need = true;
-				break;
-			}
-			if (wnat.error || !wnat.public_ip) {
-				if ((now - (wnat.time ?? 0)) >= NAT_RETRY_COOLDOWN) {
-					need = true;
-					break;
-				}
-			} else if ((now - (wnat.time ?? 0)) >= NAT_REFRESH_INTERVAL) {
-				need = true;
-				break;
-			}
-		}
-	}
-
-	if (!need)
-		return;
-
-	last_nat_attempt_mono = mono ?? 0;
-	system('/bin/sh -c \'if mkdir /tmp/maofan-nat.lock 2>/dev/null; then ( trap "rmdir /tmp/maofan-nat.lock 2>/dev/null" EXIT; /usr/libexec/maofan-run nat > /tmp/maofan-nat.log 2>&1 ) </dev/null >/dev/null 2>&1 & fi\'');
-}
-
 // Warm restore recent RAM history on service reload/restart.
 let init_wan_info = discover_wans(cfg, ubus_call);
 wan_names = map(init_wan_info.wans, w => w.name);
@@ -1107,8 +1025,6 @@ while (running) {
 	// 4. Low-frequency per-WAN gateway ICMP latency probe (every 15s, backs off if unreachable)
 	probe_all_gateways(mono, wan_info);
 
-	// 5. Auto NAT & public IPv4 refresh (on boot, WAN IP change, or before 12h expiry)
-	maybe_trigger_nat(now, mono, wan_info);
 
 	// 6. Refresh Bing daily wallpaper URL cache in RAM (every 6h, non-blocking, progressive boot backoff #29)
 	let wp_cooldown = wp_fail_streak <= 0 ? 0 : WALLPAPER_RETRY_STEPS[min(wp_fail_streak - 1, length(WALLPAPER_RETRY_STEPS) - 1)];

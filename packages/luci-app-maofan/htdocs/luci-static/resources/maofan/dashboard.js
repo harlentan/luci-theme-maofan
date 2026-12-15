@@ -3,7 +3,8 @@
 'require maofan.core as core';
 'require maofan.overlays as overlays';
 
-var VERSION = '1.3.0';
+var VERSION = '1.3.1';
+var RELEASE_API = 'https://api.github.com/repos/harlentan/luci-theme-maofan/releases/latest';
 var SVG_NS = 'http://www.w3.org/2000/svg';
 var DEFAULT_VISIBLE_DEVICES = 6;
 
@@ -11,7 +12,6 @@ var ICONS = {
 	down: 'M12 5v14M6 13l6 6 6-6',
 	up: 'M12 19V5M6 11l6-6 6 6',
 	link: 'M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L10.7 5.2M14 11a5 5 0 0 0-7.07 0L4.8 13.12a5 5 0 0 0 7.07 7.07l1.4-1.4',
-	nat: 'M12 3a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM5 16a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM19 16a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM10.5 7.5L6.5 16M13.5 7.5l4 8.5',
 	refresh: 'M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16M16 16h5v5',
 	reboot: 'M12 3v7M6.8 6.2a8 8 0 1 0 10.4 0',
 	chart: 'M4 19V11M9.5 19V6M15 19v-8M20.5 19V4',
@@ -948,28 +948,12 @@ function mount(root, api) {
 	}
 
 	function normalizeUpdatePayload(raw) {
-		if (!raw || typeof raw !== 'object')
+		if (!raw || !/^v[0-9]+\.[0-9]+\.[0-9]+$/.test(raw.tag_name))
 			return null;
-		var ver = String(raw.version || raw.tag_name || '').trim().replace(/^v/i, '');
-		if (!ver)
-			return null;
-		var notes = [];
-		if (Array.isArray(raw.notes)) {
-			notes = raw.notes.filter(Boolean).map(String);
-		} else if (typeof raw.body === 'string' && raw.body.trim()) {
-			notes = raw.body.split(/\r?\n/).map(function(line) {
-				return line.replace(/^\s*[-*•]\s*/, '').trim();
-			}).filter(Boolean).slice(0, 8);
-		}
-		var date = String(raw.date || (raw.published_at ? String(raw.published_at).slice(0, 10) : '') || '').trim();
-		var releaseUrl = String(raw.release_url || raw.html_url || '').trim();
-		var installCmd = String(raw.install_cmd || '').trim();
 		return {
-			version: ver,
-			date: date,
-			notes: notes,
-			release_url: /^https?:\/\//i.test(releaseUrl) ? releaseUrl : '',
-			install_cmd: installCmd
+			version: raw.tag_name.slice(1),
+			date: String(raw.published_at || '').slice(0, 10),
+			notes: String(raw.body || '').trim().split(/\r?\n/).filter(Boolean).slice(0, 8)
 		};
 	}
 
@@ -1013,24 +997,8 @@ function mount(root, api) {
 		return Promise.resolve(fallbackCopy());
 	}
 
-	function selectElementText(node) {
-		try {
-			var range = document.createRange();
-			range.selectNodeContents(node);
-			var sel = window.getSelection();
-			if (sel) {
-				sel.removeAllRanges();
-				sel.addRange(range);
-			}
-		} catch (e) {}
-	}
-
 	function createUpdateModal() {
 		var openState = false;
-		var currentInfo = null;
-		var upgrading = false;
-		var pollTimer = null;
-		var reloadTimer = null;
 		var backdrop = el('div', 'mf-overlay-backdrop mf-modal-backdrop');
 		backdrop.style.display = 'none';
 
@@ -1053,183 +1021,29 @@ function mount(root, api) {
 		var dateEl = el('span', 'mf-note', '');
 		var notesList = el('ul', 'mf-upd-notes');
 
-		// Web online upgrade controls & live progress panel
-		var mirrorCheck = document.createElement('input');
-		mirrorCheck.type = 'checkbox';
-		mirrorCheck.className = 'mf-set-checkbox';
-		mirrorCheck.checked = true;
-		var mirrorRow = add(el('label', 'mf-set-check-row mf-upg-mirror'), [
-			mirrorCheck,
-			el('span', '', '使用国内加速镜像（ghfast.top，失败自动切换直连）')
-		]);
-
-		var upgStageEl = el('span', 'mf-upg-stage', '');
-		var upgPctEl = el('strong', 'mf-upg-pct', '0%');
-		var upgFillEl = el('div', 'mf-bar-fill mf-bar-down');
-		var upgLogEl = el('pre', 'mf-upg-log', '');
-		var upgBox = add(el('div', 'mf-upg-box'), [
-			add(el('div', 'mf-upg-head'), [upgStageEl, upgPctEl]),
-			add(el('div', 'mf-bar-track mf-upg-bar'), [upgFillEl]),
-			upgLogEl
-		]);
-		upgBox.style.display = 'none';
-
-		var cmdLabel = el('div', 'mf-upg-cmd-label', '或通过 SSH 手动升级：');
-		var cmdBox = el('div', 'mf-upd-cmd-box');
-		var cmdCode = el('code', 'mf-upd-cmd-code', '');
-		var copyCmdBtn = el('button', 'mf-btn mf-btn-xs', '复制');
-		copyCmdBtn.type = 'button';
-		add(cmdBox, [cmdCode, copyCmdBtn]);
-		var cmdWrap = add(el('div', 'mf-upg-cmd-wrap'), [cmdLabel, cmdBox]);
-		cmdWrap.style.display = 'none';
-
 		var body = add(el('div', 'mf-upd-body'), [
 			add(el('div', 'mf-upd-meta'), [verBadge, dateEl]),
 			notesList,
-			mirrorRow,
-			upgBox,
-			cmdWrap
 		]);
 
 		var ignoreBtn = el('button', 'mf-btn mf-btn-sm', '忽略此版本');
 		ignoreBtn.type = 'button';
 		var goLink = el('a', 'mf-btn mf-btn-sm mf-upd-go', '发布页 ↗');
+		goLink.href = 'https://github.com/harlentan/luci-theme-maofan/releases/latest';
 		goLink.target = '_blank';
 		goLink.rel = 'noreferrer';
-		var upgBtn = el('button', 'mf-btn mf-btn-sm mf-primary', '立即在线升级');
-		upgBtn.type = 'button';
 		var foot = add(el('div', 'mf-upd-foot mf-upg-foot'), [
 			add(el('div', 'mf-upg-foot-left'), [ignoreBtn, goLink]),
-			upgBtn
 		]);
 
 		add(modal, [head, body, foot]);
 		backdrop.appendChild(modal);
 		root.appendChild(backdrop);
 
-		function stopPolling() {
-			clearTimeout(pollTimer);
-			pollTimer = null;
-		}
-
-		function setUpgradingUI(active) {
-			upgrading = !!active;
-			mirrorCheck.disabled = upgrading;
-			ignoreBtn.disabled = upgrading;
-			upgBtn.disabled = upgrading;
-		}
-
-		function renderUpgradeState(st) {
-			if (!st || st.state === 'idle')
-				return;
-			upgBox.style.display = '';
-			var pct = Math.max(0, Math.min(100, Number(st.percent) || 0));
-			setText(upgStageEl, st.message || (st.state === 'running' ? '正在执行在线升级…' : ''));
-			setText(upgPctEl, pct + '%');
-			upgFillEl.style.width = pct + '%';
-			if (st.log) {
-				upgLogEl.textContent = st.log;
-				upgLogEl.style.display = '';
-				upgLogEl.scrollTop = upgLogEl.scrollHeight;
-			} else {
-				upgLogEl.style.display = 'none';
-			}
-
-			if (st.state === 'running') {
-				setUpgradingUI(true);
-				upgBox.className = 'mf-upg-box is-running';
-				upgFillEl.className = 'mf-bar-fill mf-bar-down';
-				setText(upgBtn, '升级中…');
-				clearTimeout(pollTimer);
-				pollTimer = setTimeout(pollUpgradeStatus, 1000);
-			} else if (st.state === 'done') {
-				stopPolling();
-				setUpgradingUI(false);
-				upgBox.className = 'mf-upg-box is-done';
-				upgFillEl.className = 'mf-bar-fill mf-bar-ok';
-				upgFillEl.style.width = '100%';
-				setText(upgPctEl, '100%');
-				setText(upgBtn, '立即刷新页面');
-				upgBtn.onclick = function() {
-					clearTimeout(reloadTimer);
-					window.location.reload();
-				};
-				try {
-					localStorage.removeItem('maofan-update-cache');
-					localStorage.removeItem('maofan-update-dismissed');
-				} catch (e) {}
-				clearTimeout(reloadTimer);
-				reloadTimer = setTimeout(function() {
-					window.location.reload();
-				}, 3200);
-			} else if (st.state === 'error') {
-				stopPolling();
-				setUpgradingUI(false);
-				upgBox.className = 'mf-upg-box is-err';
-				upgFillEl.className = 'mf-bar-fill mf-bar-danger';
-				setText(upgBtn, '重试在线升级');
-				upgBtn.onclick = startOnlineUpgrade;
-			}
-		}
-
-		async function pollUpgradeStatus() {
-			if (!openState || !api.upgradeStatus)
-				return;
-			try {
-				var st = await api.upgradeStatus();
-				if (!openState)
-					return;
-				if (st && st.ok !== false)
-					renderUpgradeState(st);
-			} catch (e) {
-				if (upgrading && openState) {
-					// During rpcd reload right at completion, keep polling gently
-					clearTimeout(pollTimer);
-					pollTimer = setTimeout(pollUpgradeStatus, 1500);
-				}
-			}
-		}
-
-		async function startOnlineUpgrade() {
-			if (upgrading || !api.upgradeStart)
-				return;
-			clearTimeout(reloadTimer);
-			setUpgradingUI(true);
-			upgBox.style.display = '';
-			upgBox.className = 'mf-upg-box is-running';
-			upgFillEl.className = 'mf-bar-fill mf-bar-down';
-			upgFillEl.style.width = '8%';
-			setText(upgPctEl, '8%');
-			setText(upgStageEl, '正在启动后台升级任务…');
-			upgLogEl.textContent = '';
-			upgLogEl.style.display = 'none';
-			setText(upgBtn, '升级中…');
-			try {
-				var res = await api.upgradeStart({
-					use_mirror: !!mirrorCheck.checked,
-					target: (currentInfo && currentInfo.version) ? currentInfo.version : ''
-				});
-				if (!res || res.ok === false)
-					throw Error((res && res.error) || '无法启动在线升级');
-				clearTimeout(pollTimer);
-				pollTimer = setTimeout(pollUpgradeStatus, 700);
-			} catch (e) {
-				renderUpgradeState({
-					state: 'error',
-					percent: 0,
-					message: '启动失败：' + (e.message || e),
-					log: ''
-				});
-			}
-		}
-
-		upgBtn.onclick = startOnlineUpgrade;
-
 		function close() {
 			if (!openState)
 				return;
 			openState = false;
-			stopPolling();
 			backdrop.classList.remove('is-open');
 			setTimeout(function() {
 				if (!openState)
@@ -1239,23 +1053,8 @@ function mount(root, api) {
 
 		closeBtn.onclick = close;
 		backdrop.onclick = function(ev) {
-			if (ev.target === backdrop && !upgrading)
+			if (ev.target === backdrop)
 				close();
-		};
-
-		copyCmdBtn.onclick = function() {
-			var txt = cmdCode.textContent || '';
-			if (!txt)
-				return;
-			copyText(txt).then(function(ok) {
-				if (ok) {
-					setText(copyCmdBtn, '已复制 ✓');
-				} else {
-					selectElementText(cmdCode);
-					setText(copyCmdBtn, '请手动复制');
-				}
-				setTimeout(function() { setText(copyCmdBtn, '复制'); }, 1800);
-			});
 		};
 
 		ignoreBtn.onclick = function() {
@@ -1271,44 +1070,17 @@ function mount(root, api) {
 			open: function(info) {
 				if (!info)
 					return;
-				currentInfo = info;
-				var canOnline = !!(api.upgradeStart && api.upgradeStatus);
-				mirrorRow.style.display = canOnline ? '' : 'none';
-				upgBtn.style.display = canOnline ? '' : 'none';
-				if (!upgrading) {
-					upgBox.style.display = 'none';
-					setText(upgBtn, '立即在线升级');
-					upgBtn.onclick = startOnlineUpgrade;
-				}
 				setText(verBadge, 'v' + VERSION + ' → v' + info.version);
 				setText(dateEl, info.date ? ('发布于 ' + info.date) : '');
 				var lis = (info.notes && info.notes.length ? info.notes : ['包含界面优化与问题修复，建议升级到最新版本。']).map(function(item) {
 					return el('li', '', item);
 				});
 				notesList.replaceChildren.apply(notesList, lis);
-				if (info.install_cmd) {
-					setText(cmdCode, info.install_cmd);
-					cmdWrap.style.display = '';
-				} else {
-					cmdWrap.style.display = 'none';
-				}
-				if (info.release_url) {
-					goLink.href = info.release_url;
-					goLink.style.display = '';
-				} else {
-					goLink.style.display = 'none';
-				}
 				openState = true;
 				backdrop.style.display = 'flex';
 				requestAnimationFrame(function() {
 					backdrop.classList.add('is-open');
 				});
-				if (canOnline) {
-					api.upgradeStatus().then(function(st) {
-						if (openState && st && st.state === 'running')
-							renderUpgradeState(st);
-					}).catch(function() {});
-				}
 			},
 			close: close,
 			isOpen: function() { return openState; }
@@ -1607,8 +1379,7 @@ function mount(root, api) {
 			setText(checkUpdBtn, '检查中…');
 			setMsg('', false);
 			try {
-				var updUrl = (latest && latest.update && latest.update.url) || 'https://api.github.com/repos/harlentan/luci-theme-maofan/releases/latest';
-				var info = await fetchUpdateInfo(updUrl);
+				var info = await fetchUpdateInfo();
 				if (!info)
 					throw Error('未能解析版本信息');
 				if (core.compareVersion(info.version, VERSION) > 0) {
@@ -1812,10 +1583,8 @@ function mount(root, api) {
 		ui.updatePill.style.display = '';
 	}
 
-	function fetchUpdateInfo(url) {
-		if (typeof fetch !== 'function' || !/^https?:\/\//i.test(String(url || '').trim()))
-			return Promise.reject(Error('无法请求更新源'));
-		var cleanUrl = String(url).trim();
+	function fetchUpdateInfo() {
+		var cleanUrl = RELEASE_API;
 		var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
 		var tId = ctrl ? setTimeout(function() { ctrl.abort(); }, 4500) : null;
 		return fetch(cleanUrl, {
@@ -1843,12 +1612,10 @@ function mount(root, api) {
 	}
 
 	function maybeCheckUpdate(cfgObj) {
-		if (updateChecked || !cfgObj || cfgObj.enabled === false || !cfgObj.url)
+		if (updateChecked || !cfgObj || cfgObj.enabled === false)
 			return;
 		updateChecked = true;
-		var url = String(cfgObj.url).trim();
-		if (!/^https?:\/\//i.test(url))
-			return;
+		var url = RELEASE_API;
 
 		var nowMs = Date.now();
 		try {
@@ -1869,25 +1636,13 @@ function mount(root, api) {
 		setTimeout(function() {
 			if (stopped)
 				return;
-			fetchUpdateInfo(url).then(function(info) {
+			fetchUpdateInfo().then(function(info) {
 				if (info && !stopped)
 					applyUpdateInfo(info);
 			}).catch(function() {
 				// Quietly ignore offline / 404 / timeout without disturbing the user
 			});
 		}, 1500);
-	}
-
-	async function triggerNat() {
-		try {
-			await api.nat();
-			errorText = '';
-			schedule(300);
-		} catch (e) {
-			errorText = '无法开始检测：' + (e.message || e);
-			if (latest)
-				updateView(latest);
-		}
 	}
 
 	function ensureSkeleton() {
@@ -1984,27 +1739,10 @@ function mount(root, api) {
 			}
 		};
 
-		// NAT KPI card with capsule badge + compact refresh button
-		var natCard = el('section', 'mf-card mf-kpi');
-		var natBtn = button('刷新', triggerNat, 'mf-btn mf-btn-xs', 'refresh');
-		natBtn.title = '重新检测 NAT 类型';
-		var natTitleEl = el('span', 'mf-kpi-title', 'NAT 类型');
-		var natHead = add(el('div', 'mf-kpi-head'), [
-			icon('nat', 'mf-kpi-ico'),
-			natTitleEl,
-			natBtn
-		]);
-		var natBadge = el('span', 'mf-badge muted', '尚未检测');
-		var natValWrap = add(el('div', 'mf-kpi-val mf-kpi-badge-wrap'), [natBadge]);
-		var natNote = el('span', 'mf-note', '等待检测');
-		var natFoot = add(el('div', 'mf-nat-foot'), [natNote]);
-		add(natCard, [natHead, natValWrap, natFoot]);
-
 		var metrics = add(el('div', 'mf-metrics'), [
 			downCard.card,
 			upCard.card,
 			connCard,
-			natCard
 		]);
 
 		// Full-width Hardware Ports Strip Card (Ethernet + USB)
@@ -2077,7 +1815,6 @@ function mount(root, api) {
 			return { row: rowEl, labelEl: labelEl, valEl: valEl };
 		}
 		var wanIpRow = makeInfoRow('WAN IPv4');
-		var pubIpRow = makeInfoRow('公网 IPv4');
 		var gwRow = makeInfoRow('默认网关');
 		var gwLatPill = el('span', 'mf-badge-sm muted mf-gw-lat-pill', '—');
 		var gwLatRow = add(el('div', 'mf-row'), [
@@ -2096,7 +1833,6 @@ function mount(root, api) {
 		};
 		var internetRows = add(el('div', 'mf-internet-rows'), [
 			wanIpRow.row,
-			pubIpRow.row,
 			gwRow.row,
 			gwLatRow,
 			dnsRow.row,
@@ -2393,11 +2129,6 @@ function mount(root, api) {
 			connMax: connMaxEl,
 			connFill: connFill,
 			connPct: connPctEl,
-			natBadge: natBadge,
-			natNote: natNote,
-			natBtn: natBtn,
-			natCard: natCard,
-			natTitleEl: natTitleEl,
 			portsCard: portsCard,
 			portsActivePill: portsActivePill,
 			hwPortsRow: hwPortsRow,
@@ -2413,7 +2144,6 @@ function mount(root, api) {
 			wanProtoText: wanProtoText,
 			wanIpLabel: wanIpRow.labelEl,
 			wanIpEl: wanIpRow.valEl,
-			pubIpEl: pubIpRow.valEl,
 			gwEl: gwRow.valEl,
 			gwLatPill: gwLatPill,
 			dnsEl: dnsRow.valEl,
@@ -2845,9 +2575,6 @@ function mount(root, api) {
 		var isMultiWan = wanSummary.total > 1;
 		var activeWan = core.pickActiveWan(wanSummary.list, selectedWanName, s.wan) || s.wan;
 		selectedWanName = activeWan ? activeWan.name : null;
-		var activeNat = isMultiWan
-			? (activeWan && activeWan.nat)
-			: ((activeWan && activeWan.nat !== undefined) ? activeWan.nat : s.nat);
 		var uplink = core.uplink(activeWan || s.wan);
 
 		ui.statusEl.classList.toggle('is-down', wanSummary.state === 'down');
@@ -2867,7 +2594,6 @@ function mount(root, api) {
 		}
 		setText(ui.statusWanText, statusWanText);
 		setText(ui.wanIpLabel, isMultiWan ? 'WAN IPv4' : uplink.ipLabel);
-		setText(ui.natTitleEl, isMultiWan ? 'NAT 类型' : uplink.natTitle);
 		setText(ui.statusDevText, (s.clients || []).length + ' 台在线客户端');
 		setText(ui.statusUptimeText, '已运行 ' + formatUptime(s.uptime));
 
@@ -2929,40 +2655,6 @@ function mount(root, api) {
 		ui.connFill.className = 'mf-bar-fill ' + (cPct >= 85 ? 'mf-bar-danger' : (cPct >= 65 ? 'mf-bar-warn' : 'mf-bar-down'));
 		setText(ui.connPct, cPct < 1 && cPct > 0 ? cPct.toFixed(1) + '%' : Math.round(cPct) + '%');
 
-		// KPI: NAT badge (unified Chinese labels, no hover tooltip)
-		var natMap = {
-			open: { text: '公网直连', cls: 'ok' },
-			'full-cone': { text: 'NAT1 · 全锥形', cls: 'ok' },
-			restricted: { text: 'NAT2 · 受限锥形', cls: 'info' },
-			'port-restricted': { text: 'NAT3 · 端口受限', cls: 'warn' },
-			symmetric: { text: 'NAT4 · 对称形', cls: 'danger' },
-			unknown: { text: '无法完整判定', cls: 'muted' }
-		};
-		var natInfo;
-		if (s.nat_running)
-			natInfo = { text: '检测中…', cls: 'info' };
-		else if (activeNat && s.time - activeNat.time > 86400)
-			natInfo = { text: '检测已过期', cls: 'muted' };
-		else if (activeNat && activeNat.type === 'unknown' && activeNat.error && activeNat.error.indexOf('maofan-stun') >= 0)
-			natInfo = { text: '需在线检测', cls: 'muted' };
-		else
-			natInfo = natMap[(activeNat || {}).type] || { text: '尚未检测', cls: 'muted' };
-
-		var longNatBadge = natInfo.text.length >= 16;
-		ui.natBadge.className = 'mf-badge ' + natInfo.cls + (longNatBadge ? ' is-compact' : '');
-		setText(ui.natBadge, natInfo.text);
-		var natScope = isMultiWan ? (activeWan.label || activeWan.name) : uplink.natNote;
-		var natNote = natScope + ' · ' + (s.nat_running ? '检测中' : ((!activeWan || !activeWan.up) ? '未联网' : '待检测'));
-		if (activeNat && activeNat.time) {
-			var ageMin = Math.max(0, Math.floor((s.time - activeNat.time) / 60));
-			var ageText = ageMin < 1 ? '刚刚' : (ageMin < 60 ? (ageMin + ' 分钟前') : (Math.floor(ageMin / 60) + ' 小时前'));
-			natNote = natScope + ' · ' + ageText;
-		}
-		setText(ui.natNote, natNote);
-		ui.natBtn.disabled = !!s.nat_running;
-		ui.natBtn.classList.toggle('is-spinning', !!s.nat_running);
-		ui.natCard.removeAttribute('title');
-
 		renderTrafficChart();
 
 		// Hardware ports full-width bar
@@ -3007,7 +2699,6 @@ function mount(root, api) {
 			? ('旁路由：经 LAN 口接入上游网络 · ' + formatWanProto(activeWan && activeWan.proto))
 			: ('上网方式：' + formatWanProto(activeWan && activeWan.proto));
 		setText(ui.wanIpEl, activeWan && activeWan.ip);
-		setText(ui.pubIpEl, activeNat && activeNat.public_ip);
 		setText(ui.gwEl, activeWan && activeWan.gateway);
 		var lat = activeWan && activeWan.gateway_latency_ms;
 		if (lat != null && Number.isFinite(lat)) {
@@ -3079,9 +2770,6 @@ function mount(root, api) {
 				ui.ipv6El.replaceChildren(el('span', 'mf-row-val is-muted', '未获取地址'));
 			}
 		}
-
-		var status = core.ipStatus(activeWan, activeNat, s.time);
-		ui.pubIpEl.title = status.text;
 
 		// Clients (Online & Offline)
 		var acc = s.accounting || {};

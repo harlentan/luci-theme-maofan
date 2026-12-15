@@ -14,17 +14,6 @@ for (const ip of [
 	assert.equal(core.public4(ip), false, ip);
 
 const wan = { up: true, ip: '8.8.8.8', device: 'pppoe-wan' };
-const nat = { time: 100, wan_ip: '8.8.8.8', device: 'pppoe-wan', public_ip: '8.8.8.8' };
-assert.equal(core.ipStatus(wan, nat, 110).kind, 'ok');
-assert.equal(core.ipStatus(wan, { ...nat, public_ip: '1.1.1.1' }, 110).kind, 'warn');
-assert.equal(core.ipStatus(wan, nat, 90000).kind, 'muted');
-assert.equal(core.ipStatus(wan, { ...nat, device: 'eth0' }, 110).kind, 'muted');
-assert.equal(core.ipStatus(wan, null, 110).kind, 'muted');
-assert.equal(
-	core.ipStatus({ ...wan, ip: '192.168.1.1' }, { ...nat, wan_ip: '192.168.1.1', public_ip: '192.168.1.1' }, 110).kind,
-	'muted'
-);
-assert.equal(core.ipStatus({ role: 'lan', up: false }, null, 110).text, 'LAN IPv4 未连接');
 
 // Uplink role labels: default WAN, LAN bypass router (旁路由), LAN without gateway
 assert.deepEqual(
@@ -38,8 +27,6 @@ assert.equal(bypass.rxNote, 'LAN 实际接收速率');
 assert.equal(bypass.txNote, 'LAN 实际发送速率');
 assert.equal(bypass.ipLabel, 'LAN IPv4');
 assert.equal(bypass.proto, '旁路由');
-assert.equal(bypass.natTitle, '上游 NAT');
-assert.equal(bypass.natNote, '上游');
 assert.equal(core.uplink({ role: 'lan', up: true }).status, 'LAN 已连接');
 assert.equal(core.uplink({ role: 'lan', up: false }).status, 'LAN 未连接');
 

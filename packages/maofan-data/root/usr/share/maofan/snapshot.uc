@@ -1155,21 +1155,6 @@ sort(offline_list, (a, b) => {
 	return tb - ta;
 });
 
-let stun_host = cfg.get('maofan', 'main', 'stun_host') ?? 'stun.miwifi.com';
-let raw_nat = parse(fs.readfile('/tmp/maofan-nat.json'));
-function match_wan_nat(raw_n, w, shost) {
-	if (!raw_n || type(raw_n) != 'object' || !w)
-		return null;
-	let entry = raw_n.wans?.[w.name];
-	if (!entry && !raw_n.wans)
-		entry = raw_n;
-	if (!entry || type(entry) != 'object')
-		return null;
-	if (entry.wan_ip != w.ip || entry.device != w.device || entry.server != shost)
-		return null;
-	return entry;
-}
-
 // Read RAM ring-buffer cache from maofan-collector (if running & fresh)
 let cache = parse(fs.readfile(HISTORY_PATH));
 let cache_valid = false;
@@ -1222,7 +1207,6 @@ for (let w in wan_info.wans) {
 		? cache.wan_latencies[w.name].ms
 		: ((cache_valid && w.name == iface && cache.gateway_latency_ip == w.gateway) ? cache.gateway_latency_ms : null);
 	let wrate = cache_valid ? (cache.wan_rates?.[w.name] ?? null) : null;
-	let wnat = match_wan_nat(raw_nat, w, stun_host);
 	push(wans_out, {
 		name: w.name,
 		label: w.label,
@@ -1243,7 +1227,6 @@ for (let w in wan_info.wans) {
 		ipv6_prefix: w.ipv6_prefix,
 		counters: wan_counters[w.name] ?? null,
 		rate: wrate,
-		nat: wnat
 	});
 }
 
@@ -1254,16 +1237,6 @@ for (let wo in wans_out) {
 		break;
 	}
 }
-let nat = primary_out?.nat ?? null;
-if (!nat) {
-	for (let wo in wans_out) {
-		if (wo.nat) {
-			nat = wo.nat;
-			break;
-		}
-	}
-}
-
 function clean_board_model(b) {
 	let raw = trim('' + (b?.model ?? ''));
 	// Strip useless x86 DMI placeholder tokens like "Default string", "To be filled by O.E.M."
@@ -1355,11 +1328,8 @@ let response = {
 	},
 	ports,
 	usb_ports,
-	nat,
-	nat_running: fs.access('/tmp/maofan-nat.lock'),
 	update: {
 		enabled: (cfg.get('maofan', 'main', 'update_check') ?? '0') != '0',
-		url: trim(cfg.get('maofan', 'main', 'update_url') ?? '') || 'https://api.github.com/repos/harlentan/luci-theme-maofan/releases/latest'
 	},
 	settings: {
 		wan: trim('' + (cfg.get('maofan', 'main', 'wan') ?? 'auto')) || 'auto',

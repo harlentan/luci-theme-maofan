@@ -252,7 +252,6 @@ if (action == 'import') {
 	}
 
 	if (wan_changed) {
-		try { fs.unlink('/tmp/maofan-nat.json'); } catch (e) {}
 	}
 	if (need_collector_restart)
 		system('/bin/sh -c \'(/etc/init.d/maofan-collector restart >/dev/null 2>&1) </dev/null >/dev/null 2>&1 &\'');

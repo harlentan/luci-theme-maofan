@@ -102,10 +102,9 @@ cfg.set('maofan', 'main', 'update_check', upd_val);
 if (!cfg.commit('maofan'))
 	reply({ ok: false, error: '保存配置失败，请检查只读文件系统或权限' });
 
-// If uplink interface changed, reset cached NAT/history and restart collector asynchronously
+// If uplink interface changed, reset cached history and restart collector asynchronously
 let need_restart = (prev_wan != wan_val || prev_wp != wp_mode);
 if (prev_wan != wan_val) {
-	try { fs.unlink('/tmp/maofan-nat.json'); } catch (e) {}
 }
 if (need_restart) {
 	system('/bin/sh -c \'(/etc/init.d/maofan-collector restart >/dev/null 2>&1) </dev/null >/dev/null 2>&1 &\'');

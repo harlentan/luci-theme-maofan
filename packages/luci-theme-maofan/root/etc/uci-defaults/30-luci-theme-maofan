@@ -1,16 +1,4 @@
 #!/bin/sh
 uci -q set luci.themes.Maofan=/luci-static/maofan
 uci commit luci
-# Installation registers the theme. Activation is explicit, preserving the current choice.
-# Migrate upstream defaults preserved across upgrades.
-if [ "$(uci -q get maofan.main.update_url)" = "https://mao.fan/openwrt/theme/latest.json" ]; then
-	uci set maofan.main.update_url='https://api.github.com/repos/harlentan/luci-theme-maofan/releases/latest'
-	uci set maofan.main.update_check='0'
-	uci commit maofan
-fi
-if [ "$(uci -q get maofan.main.stun_host)" = "stun6.gou.fan" ]; then
-	uci set maofan.main.stun_host='stun.miwifi.com'
-	uci set maofan.main.auto_nat='0'
-	uci commit maofan
-fi
 exit 0
