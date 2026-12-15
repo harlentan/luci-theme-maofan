@@ -15,13 +15,13 @@
 	// 1) Local custom folder: /www/luci-static/maofan/background/*.{jpg,jpeg,png,webp}
 	// 2) Online pool: UCI custom URL or RAM-cached official cn.bing.com 8-day scenic list
 	// 3) Zero-footprint built-in CSS ambient gradients (instant paint + 100% offline fallback)
-	const wp_mode = lc(trim(uci.get('maofan', 'main', 'wallpaper_mode') ?? 'bing'));
+	const wp_mode = lc(trim(uci.get('maofan', 'main', 'wallpaper_mode') ?? 'gradient'));
 	const wp_custom_url = trim(uci.get('maofan', 'main', 'wallpaper_url') ?? '');
 	let wallpapers = [];
 
 	if (wp_mode != 'gradient') {
 		const bg_dir = '/www' + media + '/background';
-		if (fs.access(bg_dir)) {
+		if (wp_mode != 'custom' && fs.access(bg_dir)) {
 			for (let f in (fs.lsdir(bg_dir) ?? [])) {
 				if (match(lc(f), /\.(jpg|jpeg|png|webp)$/))
 					push(wallpapers, { url: media + '/background/' + f, title: f, local: true });
@@ -30,7 +30,7 @@
 
 		if (!length(wallpapers) && wp_mode == 'custom' && match(wp_custom_url, /^https?:\/\//)) {
 			push(wallpapers, { url: wp_custom_url, title: '自定义壁纸', dynamic: true });
-		} else if (!length(wallpapers) && wp_mode != 'local') {
+		} else if (!length(wallpapers) && wp_mode == 'bing') {
 			let raw_wp = fs.readfile('/tmp/maofan-wallpapers.json') ?? fs.readfile('/etc/maofan/wallpapers-cache.json');
 			if (raw_wp) {
 				try {
@@ -79,7 +79,7 @@
 				} catch (e) {}
 			})();
 		</script>
-		<link rel="stylesheet" href="{{ media }}/login.css?v=1.3.1-1">
+		<link rel="stylesheet" href="{{ media }}/login.css?v=1.3.1-2">
 	</head>
 	<body class="mf-login-body" data-gradient="0">
 		<div class="mf-login-bg" aria-hidden="true">

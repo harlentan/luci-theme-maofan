@@ -38,7 +38,6 @@
 	var root = document.documentElement;
 	var modeWrap = document.getElementById('mf-theme-toggle');
 	var collapseBtn = document.getElementById('mf-sidebar-toggle');
-	var settingsTrigger = document.getElementById('mf-settings-trigger');
 	var nav = document.getElementById('topmenu');
 	var mobile = document.getElementById('mf-menu-toggle');
 	var sysDarkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -125,23 +124,6 @@
 			try {
 				localStorage.setItem('maofan-sidebar', next ? 'collapsed' : 'expanded');
 			} catch (e) {}
-		});
-	}
-
-	if (settingsTrigger) {
-		settingsTrigger.addEventListener('click', function() {
-			var ev;
-			try {
-				ev = new CustomEvent('maofan-open-settings', { cancelable: true });
-			} catch (e) {
-				ev = document.createEvent('Event');
-				ev.initEvent('maofan-open-settings', true, true);
-			}
-			var handled = !window.dispatchEvent(ev);
-			if (!handled) {
-				var homeUrl = settingsTrigger.getAttribute('data-home-url') || '/cgi-bin/luci/admin/dashboard';
-				window.location.href = homeUrl + '#settings';
-			}
 		});
 	}
 
