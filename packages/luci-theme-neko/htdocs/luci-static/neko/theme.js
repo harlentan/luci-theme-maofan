@@ -2,7 +2,7 @@
 	'use strict';
 
 	// Clear stale LuCI sessionStorage menu cache when theme version changes
-	var THEME_VER = '1.0.0';
+	var THEME_VER = '1.0.1';
 	var checkRelease = document.getElementById('mf-check-release');
 	if (checkRelease) {
 		checkRelease.addEventListener('click', async function() {

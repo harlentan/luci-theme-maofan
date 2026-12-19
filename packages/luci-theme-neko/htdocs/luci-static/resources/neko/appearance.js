@@ -30,6 +30,11 @@ function action(title, style = 'mf-set-link-btn') {
 	return E('button', { type: 'button', class: style }, title);
 }
 
+const defaultColor = '#2563eb';
+function validColor(value) {
+	return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
+}
+
 async function panel(dialog) {
 	const values = await read('neko', 'main');
 	const nav = select('nav_layout', [
@@ -37,6 +42,32 @@ async function panel(dialog) {
 		['top', t('Top bar · full width', '顶部导航栏（桌面端横排菜单，正文全宽展示）')]
 	]);
 	const brand = E('input', { type: 'text', name: 'brand_title', placeholder: 'OpenWrt', maxlength: 48 });
+	const accent = E('input', { type: 'color', name: 'accent_color', 'aria-label': t('Custom color', '自定义颜色') });
+	const code = E('span', { class: 'neko-color-code' });
+	const palette = [
+		[defaultColor, t('Blue (default)', '蓝色（默认）')],
+		['#7c3aed', t('Violet', '紫色')],
+		['#be185d', t('Rose', '玫红')],
+		['#c2410c', t('Orange', '橙色')],
+		['#047857', t('Green', '绿色')],
+		['#18a3ba', t('Original teal', '原青色')],
+		['#475569', t('Slate', '石板灰')]
+	];
+	const swatches = palette.map(([color, label]) => {
+		const button = E('button', { type: 'button', title: label, 'aria-label': label, class: 'neko-swatch' });
+		button.style.backgroundColor = color;
+		button.onclick = () => { accent.value = color; preview(); };
+		return button;
+	});
+	const page = document.documentElement.style;
+	const initial = page.getPropertyValue('--neko-color');
+	function preview() {
+		code.textContent = accent.value.toUpperCase();
+		swatches.forEach((button, i) => button.setAttribute('aria-pressed', String(palette[i][0] === accent.value)));
+		page.setProperty('--neko-color', accent.value);
+	}
+	accent.oninput = preview;
+	if (dialog) dialog.addEventListener('close', () => page.setProperty('--neko-color', initial), { once: true });
 	const background = select('wallpaper_mode', [
 		['bing', t('Bing daily · 4K scenery', '必应每日 4K 风景')],
 		['local', t('Local image rotation', '本地目录轮播')],
@@ -65,6 +96,12 @@ async function panel(dialog) {
 		E('div', { class: 'mf-upd-body mf-set-body' }, [
 			field(t('Navigation', '导航栏位置'), nav),
 			field(t('Display name', '自定义品牌标题'), brand),
+			E('div', { class: 'mf-set-field' }, [
+				E('span', { class: 'mf-set-label' }, t('Accent color', '主题色')),
+				E('div', { class: 'neko-palette' }, [
+					...swatches, E('label', { class: 'neko-custom' }, [accent, code])
+				])
+			]),
 			field(t('Login wallpaper', '登录页壁纸模式'), background),
 			field(t('Image URL', '图片地址'), url), hint,
 			E('label', { class: 'mf-set-check-row' }, [
@@ -76,11 +113,13 @@ async function panel(dialog) {
 			]), error
 		]),
 		E('div', { class: 'mf-upd-foot mf-set-foot' }, [
-			E('div', { class: 'mf-set-foot-meta' }, [E('span', { class: 'mf-set-ver' }, 'v1.0.0'), ' · ', check]),
+			E('div', { class: 'mf-set-foot-meta' }, [E('span', { class: 'mf-set-ver' }, 'v1.0.1'), ' · ', check]),
 			E('div', { class: 'mf-set-foot-actions' }, [cancel, save])
 		])
 	]);
 	function populate(data) {
+		accent.value = validColor(data.accent_color) ? data.accent_color : defaultColor;
+		preview();
 		nav.value = data.nav_layout === 'top' ? 'top' : 'side';
 		brand.value = data.brand_title || '';
 		background.value = data.wallpaper_mode || 'gradient';
@@ -107,7 +146,8 @@ async function panel(dialog) {
 		try {
 			if (backup.size > 65536) throw Error();
 			const data = JSON.parse(await backup.text()).settings;
-			if (!data || !['side', 'top'].includes(data.nav_layout) ||
+			if (!data || (data.accent_color != null && !validColor(data.accent_color)) ||
+				!['side', 'top'].includes(data.nav_layout) ||
 				!Array.from(background.options).some(option => option.value === data.wallpaper_mode) ||
 				typeof data.brand_title !== 'string' || data.brand_title.length > 48)
 				throw Error();

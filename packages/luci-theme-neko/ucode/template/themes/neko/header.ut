@@ -10,6 +10,7 @@
 
 	const boardinfo = ubus.call('system', 'board') ?? {};
 	const darkpref = 'false';
+	const accent = uci.get('neko', 'main', 'accent_color');
 	let custom_brand = uci.get('neko', 'main', 'brand_title');
 	const brand_title = striptags((type(custom_brand) == 'string' && length(trim(custom_brand))) ? trim(custom_brand) : (version.distname ?? 'OpenWrt'));
 	const nav_layout = lc(trim('' + (uci.get('neko', 'main', 'nav_layout') ?? 'side'))) == 'top' ? 'top' : 'side';
@@ -45,7 +46,7 @@
 				} catch (e) {}
 			})();
 		</script>
-		<link rel="stylesheet" href="{{ media }}/cascade.css?v=1.0.0-1">
+		<link rel="stylesheet" href="{{ media }}/cascade.css?v=1.0.1-1">
 		
 		<link rel="icon" href="{{ media }}/cat-logo.svg" type="image/svg+xml">
 		{% if (node?.css): %}
@@ -56,7 +57,10 @@
 		{% endif %}
 		<script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}"></script>
 		<script src="{{ resource }}/cbi.js"></script>
-		<link rel="stylesheet" href="{{ media }}/appearance.css?v=1.0.0-1">
+		<link rel="stylesheet" href="{{ media }}/appearance.css?v=1.0.1-1">
+		{% if (type(accent) == 'string' && match(accent, /^#[0-9a-fA-F]{6}$/)): %}
+		<style>:root { --neko-color: {{ accent }}; }</style>
+		{% endif %}
 	</head>
 
 	<body class="lang_{{ dispatcher.lang }} {{ entityencode(striptags(node?.title ?? ''), true) }}" data-page="{{ entityencode(join('-', ctx.request_path), true) }}">
@@ -65,9 +69,6 @@
 			<a class="brand mf-brand-wordmark" href="{{ dispatcher.build_url('admin') }}" title="{{ entityencode(brand_title, true) }} · Neko 主题">
 				<span class="mf-brand-wrap">
 					<span class="mf-brand-name">{{ entityencode(brand_title, true) }}</span>
-					<span class="mf-brand-pill" aria-hidden="true">
-						<img class="mf-brand-cat" src="{{ media }}/cat-logo.svg" alt="">
-					</span>
 				</span>
 			</a>
 			<button type="button" id="mf-menu-toggle" class="btn" aria-controls="topmenu" aria-expanded="false">菜单</button>

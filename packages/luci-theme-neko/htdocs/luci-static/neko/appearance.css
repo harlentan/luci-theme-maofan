@@ -252,3 +252,46 @@ form.mf-appearance {
 .mf-appearance .mf-set-foot-actions { margin-inline-start: auto; }
 .mf-appearance .mf-set-input { max-width: 100%; }
 .mf-appearance .mf-set-hint { overflow-wrap: anywhere; }
+
+.mf-appearance .neko-palette,
+.mf-appearance .neko-custom {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+.mf-appearance .neko-palette { padding: 4px; }
+.mf-appearance .neko-swatch {
+	width: 26px;
+	height: 26px;
+	min-width: 0;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	border-radius: 50%;
+	cursor: pointer;
+}
+.mf-appearance .neko-swatch[aria-pressed="true"] {
+	outline: 2px solid var(--mf-ink);
+	outline-offset: 2px;
+}
+.mf-appearance .neko-swatch:focus-visible { box-shadow: 0 0 0 4px var(--mf-muted); }
+.mf-appearance .neko-custom {
+	width: auto;
+	padding: 3px 9px;
+	gap: 6px;
+	border: 1px solid var(--mf-border);
+	border-radius: 8px;
+	color: var(--mf-ink);
+	font: 12px ui-monospace, monospace;
+	cursor: pointer;
+}
+.mf-appearance .neko-custom input[type=color] {
+	width: 26px;
+	min-width: 0;
+	height: 26px;
+	padding: 0;
+	border: none;
+	background: transparent;
+	cursor: pointer;
+}

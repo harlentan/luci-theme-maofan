@@ -52,3 +52,15 @@ test('Neko uses independent LuCI registration and update assets', () => {
   assert.ok(read(assets + 'resources/menu-neko.js').length);
   assert.ok(read(assets + 'neko/theme.js').includes('luci-theme-neko-'));
 });
+
+test('admin wordmark and accent color are independent of the login logo', () => {
+  const header = read(templates + 'header.ut');
+  assert.doesNotMatch(header, /mf-brand-(cat|pill)/);
+  assert.match(header, /type\(accent\) == 'string' && match\(accent,/);
+  const css = read(assets + 'neko/cascade.css');
+  assert.match(css, /\.cbi-progressbar > div\s*\{[^}]*background: var\(--mf-accent\)/);
+  assert.match(css, /\.mf-current > a\s*\{[^}]*color: var\(--mf-accent\)/);
+  const source = read(assets + 'resources/neko/appearance.js');
+  assert.ok(source.includes("name: 'accent_color'"));
+  assert.ok(source.includes('!validColor(data.accent_color)'));
+});
