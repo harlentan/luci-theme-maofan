@@ -1,3 +1,6 @@
+Neko is a modified standalone theme derived from MaoFan by huladabang.
+https://github.com/huladabang/luci-theme-maofan
+
 Maofan OpenWrt theme development preview
 Includes OpenWrt LuCI Bootstrap templates and CSS (Apache-2.0).
 Copyright 2008 Steven Barth <steven@midlink.org>

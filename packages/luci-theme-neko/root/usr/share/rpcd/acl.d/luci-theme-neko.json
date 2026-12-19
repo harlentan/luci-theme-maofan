@@ -1,0 +1,7 @@
+{
+	"luci-theme-neko": {
+		"description": "Manage Neko appearance",
+		"read": { "uci": [ "neko" ] },
+		"write": { "uci": [ "neko" ] }
+	}
+}

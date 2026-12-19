@@ -1,8 +1,0 @@
-{
-	"admin/system/maofan": {
-		"title": "MaoFan",
-		"order": 85,
-		"action": { "type": "view", "path": "maofan/settings" },
-		"depends": { "acl": [ "luci-theme-maofan" ] }
-	}
-}

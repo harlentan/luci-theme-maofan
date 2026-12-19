@@ -1,0 +1,8 @@
+{
+	"admin/system/neko": {
+		"title": "Neko",
+		"order": 85,
+		"action": { "type": "view", "path": "neko/settings" },
+		"depends": { "acl": [ "luci-theme-neko" ] }
+	}
+}

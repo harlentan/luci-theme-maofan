@@ -1,0 +1,11 @@
+#!/bin/sh
+uci -q set luci.themes.Neko=/luci-static/neko
+uci commit luci
+if ! uci -q get neko.main >/dev/null; then
+	touch /etc/config/neko
+	uci set neko.main=main
+	uci set neko.main.nav_layout=side
+	uci set neko.main.wallpaper_mode=gradient
+	uci commit neko
+fi
+exit 0

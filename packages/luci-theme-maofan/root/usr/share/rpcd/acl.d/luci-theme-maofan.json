@@ -1,7 +1,0 @@
-{
-	"luci-theme-maofan": {
-		"description": "Manage MaoFan appearance",
-		"read": { "uci": [ "maofan" ] },
-		"write": { "uci": [ "maofan" ] }
-	}
-}
