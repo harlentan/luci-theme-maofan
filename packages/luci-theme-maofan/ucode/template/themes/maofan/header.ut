@@ -45,7 +45,7 @@
 				} catch (e) {}
 			})();
 		</script>
-		<link rel="stylesheet" href="{{ media }}/cascade.css?v=1.3.1-3">
+		<link rel="stylesheet" href="{{ media }}/cascade.css?v=1.3.2-1">
 		
 		<link rel="icon" href="{{ media }}/cat-logo.svg" type="image/svg+xml">
 		{% if (node?.css): %}
@@ -56,7 +56,7 @@
 		{% endif %}
 		<script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}"></script>
 		<script src="{{ resource }}/cbi.js"></script>
-		<link rel="stylesheet" href="{{ media }}/appearance.css?v=1.3.1-3">
+		<link rel="stylesheet" href="{{ media }}/appearance.css?v=1.3.2-1">
 	</head>
 
 	<body class="lang_{{ dispatcher.lang }} {{ entityencode(striptags(node?.title ?? ''), true) }}" data-page="{{ entityencode(join('-', ctx.request_path), true) }}">

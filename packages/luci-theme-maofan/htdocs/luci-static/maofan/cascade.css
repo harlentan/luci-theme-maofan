@@ -770,10 +770,6 @@ body > footer a:hover {
 	line-height: 1.4;
 }
 
-#maincontent .mf-dashboard h3 {
-	margin: 0;
-}
-
 .cbi-map-descr,
 .cbi-section-descr {
 	color: var(--mf-muted);
@@ -811,7 +807,7 @@ body > footer a:hover {
 	flex-wrap: wrap;
 }
 
-/* Modern Pill Segmented Tabs (matching dashboard style) */
+/* Modern Pill Segmented Tabs */
 ul.tabs,
 ul.cbi-tabmenu {
 	display: inline-flex;
@@ -905,7 +901,7 @@ ul.cbi-tabmenu > li.cbi-tab > a {
 	font-size: 13px;
 }
 
-/* Tables (matching dashboard Clients table aesthetics) */
+/* Tables */
 .table {
 	width: 100%;
 	border: 0;
@@ -1267,7 +1263,7 @@ input[type="radio"]::after {
 	border-color: var(--border-color-high);
 }
 
-/* Primary actions: charcoal pill-rounded button matching Dashboard primary CTA */
+/* Primary actions: charcoal pill-rounded button */
 .btn.primary,
 .cbi-button-action.important,
 .cbi-page-actions .cbi-button-apply,

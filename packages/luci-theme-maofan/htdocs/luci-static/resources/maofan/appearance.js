@@ -76,7 +76,7 @@ async function panel(dialog) {
 			]), error
 		]),
 		E('div', { class: 'mf-upd-foot mf-set-foot' }, [
-			E('div', { class: 'mf-set-foot-meta' }, [E('span', { class: 'mf-set-ver' }, 'v1.3.1'), ' · ', check]),
+			E('div', { class: 'mf-set-foot-meta' }, [E('span', { class: 'mf-set-ver' }, 'v1.3.2'), ' · ', check]),
 			E('div', { class: 'mf-set-foot-actions' }, [cancel, save])
 		])
 	]);

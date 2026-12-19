@@ -2,7 +2,7 @@
 	'use strict';
 
 	// Clear stale LuCI sessionStorage menu cache when theme version changes
-	var THEME_VER = '1.3.1';
+	var THEME_VER = '1.3.2';
 	var checkRelease = document.getElementById('mf-check-release');
 	if (checkRelease) {
 		checkRelease.addEventListener('click', async function() {
@@ -228,8 +228,6 @@
 		};
 		if (Object.prototype.hasOwnProperty.call(labels, label))
 			return labels[label];
-		if (/maofan|dashboard/.test(href))
-			return 'home';
 		var english = label.toLowerCase();
 		return ['status', 'system', 'services', 'network', 'nas', 'vpn', 'store', 'logout'].find(function(key) {
 			return english === key || href.indexOf('/' + key) !== -1;
@@ -279,7 +277,7 @@
 				try {
 					var targetPath = new URL(a.href).pathname.replace(/\/+$/, '');
 					var curPath = location.pathname.replace(/\/+$/, '');
-					var isHomeRoot = /\/dashboard$/.test(targetPath) && (curPath === '' || /\/cgi-bin\/luci(\/admin)?$/.test(curPath));
+					var isHomeRoot = /\/status\/overview$/.test(targetPath) && (curPath === '' || /\/cgi-bin\/luci(\/admin)?$/.test(curPath));
 					if (targetPath === curPath || isHomeRoot) {
 						li.classList.add('mf-current');
 						a.setAttribute('aria-current', 'page');
