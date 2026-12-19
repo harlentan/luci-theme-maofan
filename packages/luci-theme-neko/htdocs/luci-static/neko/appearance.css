@@ -1,27 +1,6 @@
 /* Standalone version of the Neko settings dialog. */
 
-.mf-appearance .mf-btn {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: 6px;
-	background: var(--mf-card);
-	color: var(--mf-ink);
-	border: 1px solid var(--mf-border);
-	border-radius: 10px;
-	padding: 7px 13px;
-	cursor: pointer;
-	font: inherit;
-	font-size: 13px;
-	font-weight: 500;
-	transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
-}
-
-.mf-appearance .mf-btn:hover:not(:disabled) {
-	background: var(--mf-card-subtle);
-}
-
-.mf-appearance .mf-btn:disabled {
+.mf-appearance .mf-btn-sm:disabled {
 	opacity: 0.55;
 	cursor: wait;
 }
@@ -30,13 +9,6 @@
 	padding: 6px 11px;
 	font-size: 12px;
 	border-radius: 9px;
-}
-
-.mf-appearance .mf-primary {
-	background: var(--mf-primary);
-	color: var(--mf-primary-fg);
-	border-color: transparent;
-	box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
 }
 
 .mf-appearance .mf-modal-head {

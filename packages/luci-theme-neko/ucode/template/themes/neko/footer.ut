@@ -8,7 +8,7 @@
 				<a href="{{ entityencode(version.disturl ?? '#', true) }}" target="_blank" rel="noreferrer">
 					{{ version.distname }} {{ version.distversion }}{% if (version.distrevision): %} ({{ version.distrevision }}){% endif %}</a>
 				/
-				<a class="mf-footer-theme" href="https://github.com/harlentan/luci-theme-neko/releases" target="_blank" rel="noreferrer" title="查看 Neko 主题 GitHub 发布页">Neko 主题 1.0.1</a>
+				<a class="mf-footer-theme" href="https://github.com/harlentan/luci-theme-neko/releases" target="_blank" rel="noreferrer" title="查看 Neko 主题 GitHub 发布页">Neko 主题 1.0.2</a>
 				<button type="button" id="mf-check-release" data-auto="{{ uci.get('neko', 'main', 'update_check') == '1' ? '1' : '0' }}">检查更新</button>
 				<span id="mf-release-status" role="status"></span>
 				{% if (lua_active): %}
@@ -17,7 +17,7 @@
 			</span>
 			<ul class="breadcrumb pull-right" id="modemenu" style="display:none"></ul>
 		</footer>
-		<script src="{{ media }}/theme.js?v=1.0.1-1"></script>
+		<script src="{{ media }}/theme.js?v=1.0.2-1"></script>
 		<script>L.require('menu-neko')</script>
 		{% endif %}
 	</body>

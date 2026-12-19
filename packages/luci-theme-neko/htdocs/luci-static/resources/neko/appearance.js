@@ -80,8 +80,8 @@ async function panel(dialog) {
 	const error = E('div', { role: 'alert' });
 	const close = action('×', 'mf-dismiss');
 	close.setAttribute('aria-label', _('Close'));
-	const cancel = action(dialog ? _('Cancel') : _('Reset'), 'mf-btn mf-btn-sm');
-	const save = E('button', { type: 'submit', class: 'mf-btn mf-btn-sm mf-primary' }, _('Save & Apply'));
+	const cancel = action(dialog ? _('Cancel') : _('Reset'), 'btn mf-btn-sm');
+	const save = E('button', { type: 'submit', class: 'btn primary mf-btn-sm' }, _('Save & Apply'));
 	const download = action(t('Download backup', '下载备份'));
 	const restore = action(t('Restore', '从备份恢复'));
 	const file = E('input', { type: 'file', accept: '.json', hidden: true });
@@ -113,7 +113,7 @@ async function panel(dialog) {
 			]), error
 		]),
 		E('div', { class: 'mf-upd-foot mf-set-foot' }, [
-			E('div', { class: 'mf-set-foot-meta' }, [E('span', { class: 'mf-set-ver' }, 'v1.0.1'), ' · ', check]),
+			E('div', { class: 'mf-set-foot-meta' }, [E('span', { class: 'mf-set-ver' }, 'v1.0.2'), ' · ', check]),
 			E('div', { class: 'mf-set-foot-actions' }, [cancel, save])
 		])
 	]);

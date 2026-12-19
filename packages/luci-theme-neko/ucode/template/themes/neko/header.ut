@@ -46,7 +46,7 @@
 				} catch (e) {}
 			})();
 		</script>
-		<link rel="stylesheet" href="{{ media }}/cascade.css?v=1.0.1-1">
+		<link rel="stylesheet" href="{{ media }}/cascade.css?v=1.0.2-1">
 		
 		<link rel="icon" href="{{ media }}/cat-logo.svg" type="image/svg+xml">
 		{% if (node?.css): %}
@@ -57,7 +57,7 @@
 		{% endif %}
 		<script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}"></script>
 		<script src="{{ resource }}/cbi.js"></script>
-		<link rel="stylesheet" href="{{ media }}/appearance.css?v=1.0.1-1">
+		<link rel="stylesheet" href="{{ media }}/appearance.css?v=1.0.2-1">
 		{% if (type(accent) == 'string' && match(accent, /^#[0-9a-fA-F]{6}$/)): %}
 		<style>:root { --neko-color: {{ accent }}; }</style>
 		{% endif %}
